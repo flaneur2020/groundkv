@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/flaneur2020/groundkv/engine"
+	"github.com/flaneur2020/groundkv/engine/gobraverified"
 	"github.com/flaneur2020/groundkv/engine/leanverified"
 	"github.com/flaneur2020/groundkv/engine/verified"
 )
@@ -19,14 +20,16 @@ func openDB(impl, path string) (*engine.DB, error) {
 		return verified.Open(path, nil)
 	case "lean", "leanverified":
 		return leanverified.Open(path, nil)
+	case "gobra", "gobraverified":
+		return gobraverified.Open(path, nil)
 	default:
-		return nil, fmt.Errorf("unknown engine %q (expected \"go\", \"verified\", or \"lean\")", impl)
+		return nil, fmt.Errorf("unknown engine %q (expected \"go\", \"verified\", \"lean\", or \"gobra\")", impl)
 	}
 }
 
 func main() {
 	dbPath := flag.String("db", "groundkv.db", "path to database file")
-	impl := flag.String("engine", "go", "storage kernel: go (pure Go), verified (Dafny-verified Go), or lean (go2lean-verified Go)")
+	impl := flag.String("engine", "go", "storage kernel: go (pure Go), verified (Dafny), lean (go2lean), or gobra (Gobra)")
 	flag.Parse()
 
 	args := flag.Args()
@@ -111,7 +114,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintf(os.Stderr, "Usage: groundkv [-db path] [-engine go|verified|lean] <put k v | get k | del k | scan | meta | verify>\n")
+	fmt.Fprintf(os.Stderr, "Usage: groundkv [-db path] [-engine go|verified|lean|gobra] <put k v | get k | del k | scan | meta | verify>\n")
 }
 
 func fatalf(format string, args ...any) {

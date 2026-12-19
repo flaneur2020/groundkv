@@ -13,10 +13,11 @@ env:
   QUINT_VERSION: "0.35.0"
   DAFNY_VERSION: "4.11.0"
   GO2LEAN_REV: "8f6e227395f38599399f75b1f9e568b289ef8a3d"
+  GOBRA_IDE_VERSION: "v3.1.2"
 
 jobs:
   verify:
-    name: Dafny, go2lean, Lean 4, Quint (Specs/Trace/MBT), DST, Race & Fuzz CI
+    name: Dafny, go2lean, Gobra, Lean 4, Quint (Specs/Trace/MBT), DST, Race & Fuzz CI
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -94,18 +95,40 @@ jobs:
           echo "$HOME/.local/dafny" >> "$GITHUB_PATH"
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
+      - name: Cache Gobra toolchain (v3.1.2)
+        id: cache-gobra
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/gobra
+          key: gobra-tools-${{ env.GOBRA_IDE_VERSION }}-linux-x64
+
+      - name: Install Gobra toolchain
+        if: steps.cache-gobra.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/gobra"
+          curl -fsSL --retry 3 --retry-delay 2 \
+            "https://github.com/viperproject/gobra-ide/releases/download/${GOBRA_IDE_VERSION}/GobraToolsLinux.zip" \
+            -o /tmp/GobraToolsLinux.zip
+          unzip -q -o /tmp/GobraToolsLinux.zip -d "$HOME/.local/gobra"
+          chmod +x "$HOME/.local/gobra/z3/bin/z3"
+          rm -f /tmp/GobraToolsLinux.zip
+
       - name: Dafny Verified Implementation Proofs & Go Codegen Audit (Phase 1 + Phase 2, zero assume)
         run: make dafny
 
       - name: go2lean Direct Go-to-Lean 4 Kernel Proofs (25 contracts, zero sorry/trusted/axioms)
         run: make lean-verified
 
+      - name: Gobra Comment-Annotated Go Kernel Proofs (zero assume/trusted)
+        run: make gobra
+
       - name: Unbounded Lean 4 Machine-Checked Proofs (13 theorems, zero sorry)
         run: make prove
 
       - name: Go vet
         run: |
-          go vet ./engine ./engine/core/... ./engine/gocore/... ./engine/leanverified/... ./verify/dst/... ./cmd/groundkv-dst/...
+          go vet ./engine ./engine/core/... ./engine/gocore/... ./engine/leanverified/... ./engine/gobraverified/... ./verify/dst/... ./cmd/groundkv-dst/...
           go vet -unreachable=false ./engine/verified/... ./verify/mbt/... ./cmd/groundkv/...
 
       - name: Engine unit, crash-recovery, fuzz-seed & race tests
@@ -126,7 +149,7 @@ jobs:
       - name: Quint Trace Validation on real Go DST traces (8 traces + 2 negative controls)
         run: make trace-validate
 
-      - name: Quint ITF Model-Based Testing (-race + coverage against GoCore, VerifiedDafnyCore & LeanVerifiedCore)
+      - name: Quint ITF Model-Based Testing (-race + coverage against all 4 Cores)
         run: make mbt combined-coverage
 
       - name: Active Go Fuzzing (page decoders & corrupt storage images)

@@ -9,5 +9,7 @@ coverage/
 
 # Lean 4 build artifacts
 formal/lean/.lake/
+logger.log
 formal/lean/lake-manifest.json
 .lake/
+logger.log
