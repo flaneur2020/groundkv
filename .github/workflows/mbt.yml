@@ -12,10 +12,11 @@ permissions:
 env:
   QUINT_VERSION: "0.35.0"
   DAFNY_VERSION: "4.11.0"
+  GO2LEAN_REV: "8f6e227395f38599399f75b1f9e568b289ef8a3d"
 
 jobs:
   verify:
-    name: Dafny, Lean 4, Quint (Specs/Trace/MBT), DST, Race & Fuzz CI
+    name: Dafny, go2lean, Lean 4, Quint (Specs/Trace/MBT), DST, Race & Fuzz CI
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -35,24 +36,38 @@ jobs:
       - name: Install Quint CLI
         run: npm install -g "@informalsystems/quint@${QUINT_VERSION}"
 
-      - name: Cache Lean 4 toolchain (elan v4.16.0)
+      - name: Cache Lean 4 toolchains (elan v4.16.0 + v4.36.0)
         id: cache-lean
         uses: actions/cache@v4
         with:
           path: ~/.elan
-          key: elan-lean-4.16.0-linux-x86_64
+          key: elan-lean-4.16.0-4.36.0-linux-x86_64
 
-      - name: Install Lean 4 (elan)
+      - name: Install Lean 4 toolchains (elan)
         if: steps.cache-lean.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           curl -fsSL --retry 3 --retry-delay 2 --retry-all-errors \
             https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
-          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.16.0 --no-modify-path
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.36.0 --no-modify-path
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.16.0
           rm -f /tmp/elan-init.sh
 
       - name: Add Lean 4 to PATH
         run: echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache go2lean Lake build
+        uses: actions/cache@v4
+        with:
+          path: .lake
+          key: go2lean-lake-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}
+
+      - name: Install go2lean CLI
+        run: |
+          set -euo pipefail
+          git clone https://github.com/kitproj/go2lean.git /tmp/go2lean
+          (cd /tmp/go2lean && git checkout "${GO2LEAN_REV}" && go install ./cmd/go2lean)
+          rm -rf /tmp/go2lean
 
       - name: Cache Dafny toolchain (v4.11.0)
         id: cache-dafny
@@ -82,12 +97,15 @@ jobs:
       - name: Dafny Verified Implementation Proofs & Go Codegen Audit (Phase 1 + Phase 2, zero assume)
         run: make dafny
 
+      - name: go2lean Direct Go-to-Lean 4 Kernel Proofs (25 contracts, zero sorry/trusted/axioms)
+        run: make lean-verified
+
       - name: Unbounded Lean 4 Machine-Checked Proofs (13 theorems, zero sorry)
         run: make prove
 
       - name: Go vet
         run: |
-          go vet ./engine ./engine/core/... ./engine/gocore/... ./verify/dst/... ./cmd/groundkv-dst/...
+          go vet ./engine ./engine/core/... ./engine/gocore/... ./engine/leanverified/... ./verify/dst/... ./cmd/groundkv-dst/...
           go vet -unreachable=false ./engine/verified/... ./verify/mbt/... ./cmd/groundkv/...
 
       - name: Engine unit, crash-recovery, fuzz-seed & race tests
@@ -108,7 +126,7 @@ jobs:
       - name: Quint Trace Validation on real Go DST traces (8 traces + 2 negative controls)
         run: make trace-validate
 
-      - name: Quint ITF Model-Based Testing (-race + coverage against GoCore & VerifiedDafnyCore)
+      - name: Quint ITF Model-Based Testing (-race + coverage against GoCore, VerifiedDafnyCore & LeanVerifiedCore)
         run: make mbt combined-coverage
 
       - name: Active Go Fuzzing (page decoders & corrupt storage images)

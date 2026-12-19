@@ -10,3 +10,4 @@ coverage/
 # Lean 4 build artifacts
 formal/lean/.lake/
 formal/lean/lake-manifest.json
+.lake/

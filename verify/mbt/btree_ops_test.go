@@ -1,7 +1,7 @@
 // Source: ../../formal/quint/btree_ops.qnt
 // Ordered B+Tree & half-open [start, end) range-scan Quint ITF Model-Based
-// Testing suite driving BOTH engine.GoCore() and verified.NewCore() with small
-// node fanout caps (MaxLeafKeys=2, MaxBranchKeys=2, MaxFreelistIDs=3, freelist
+// Testing suite driving engine.GoCore(), verified.NewCore(), and leanverified.NewCore()
+// with small node fanout caps (MaxLeafKeys=2, MaxBranchKeys=2, MaxFreelistIDs=3, freelist
 // enabled) to cover 3-level branch splits, collapses, empty trees, and range scans.
 package mbt
 
@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/flaneur2020/groundkv/engine"
+	"github.com/flaneur2020/groundkv/engine/leanverified"
 	"github.com/flaneur2020/groundkv/engine/verified"
 )
 
@@ -157,6 +158,7 @@ func TestQuintBTreeOpsMBT(t *testing.T) {
 	}{
 		{name: "GoCore", core: engine.GoCore()},
 		{name: "VerifiedDafnyCore", core: verified.NewCore()},
+		{name: "LeanVerifiedCore", core: leanverified.NewCore()},
 	}
 
 	for _, k := range kernels {

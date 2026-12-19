@@ -2,7 +2,7 @@
 // White-box Quint ITF Model-Based Testing suite driving GroundKV's 4-phase
 // commit protocol, MVCC reader-aware freelist reclamation, POSIX FailSync
 // double-fault rollback fencing, and 3 crash modes (DROP / REORDERED / TORN)
-// against BOTH engine.GoCore() and verified.NewCore() with zero shadow state.
+// against engine.GoCore(), verified.NewCore(), and leanverified.NewCore() with zero shadow state.
 package mbt
 
 import (
@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/flaneur2020/groundkv/engine"
+	"github.com/flaneur2020/groundkv/engine/leanverified"
 	"github.com/flaneur2020/groundkv/engine/verified"
 )
 
@@ -395,6 +396,7 @@ func TestQuintStorageProtocolMBT(t *testing.T) {
 	}{
 		{name: "GoCore", core: engine.GoCore()},
 		{name: "VerifiedDafnyCore", core: verified.NewCore()},
+		{name: "LeanVerifiedCore", core: leanverified.NewCore()},
 	}
 
 	for _, k := range kernels {
