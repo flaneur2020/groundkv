@@ -12,8 +12,6 @@ import (
 	"testing"
 
 	"github.com/flaneur2020/groundkv/engine"
-	"github.com/flaneur2020/groundkv/engine/gobraverified"
-	"github.com/flaneur2020/groundkv/engine/leanverified"
 	"github.com/flaneur2020/groundkv/engine/verified"
 )
 
@@ -158,9 +156,9 @@ func TestQuintBTreeOpsMBT(t *testing.T) {
 		core engine.Core
 	}{
 		{name: "GoCore", core: engine.GoCore()},
-		{name: "VerifiedDafnyCore", core: verified.NewCore()},
-		{name: "LeanVerifiedCore", core: leanverified.NewCore()},
-		{name: "GobraVerifiedCore", core: gobraverified.NewCore()},
+		{name: "VerifiedDafnyCore", core: verified.NewDafnyCore()},
+		{name: "LeanVerifiedCore", core: verified.NewLeanCore()},
+		{name: "GobraVerifiedCore", core: verified.NewGobraCore()},
 	}
 
 	for _, k := range kernels {

@@ -21,6 +21,6 @@ srcDir = "."
 # go2lean gen adds the Lean modules of each package that it translates. (They
 # are roots, not globs: Lake 4.36 cannot read a glob with a name in «».)
 roots = [
-  "engine.leanverified.internal.kernel.kernel_gen",
-  "engine.leanverified.internal.kernel.kernel_proofs",
+  "engine.verified.lean.impl.impl_gen",
+  "engine.verified.lean.impl.impl_proofs",
 ]

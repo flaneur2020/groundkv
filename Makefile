@@ -44,29 +44,29 @@ trace-validate:
 prove:
 	./scripts/check_lean_proofs.sh
 
-## dafny: Verify all Phase 1 & Phase 2 Dafny proofs, audit zero bypasses, and check engine/verified/internal/dafnygen/ reproducibility
+## dafny: Verify all Phase 1 & Phase 2 Dafny proofs, audit zero bypasses, and check engine/verified/dafny/generated/ reproducibility
 dafny:
 	./scripts/check_dafny.sh
 
-## dafny-build: Verify Dafny proofs and regenerate engine/verified/internal/dafnygen/ Go packages
+## dafny-build: Verify Dafny proofs and regenerate engine/verified/dafny/generated/ Go packages
 dafny-build:
 	./scripts/build_dafny.sh
 
-## lean-verified: Verify all 25 go2lean contracts & Lean 4 proofs in engine/leanverified/internal/kernel (zero sorry/trusted/axioms)
+## lean-verified: Verify all 25 go2lean contracts & Lean 4 proofs in engine/verified/lean/impl (zero sorry/trusted/axioms)
 lean-verified:
 	./scripts/check_lean_verified.sh
 
-## gobra: Verify all Gobra comment-annotated contracts & proofs in engine/gobraverified/internal/kernel (zero assume/trusted)
+## gobra: Verify all Gobra comment-annotated contracts & proofs in engine/verified/gobra/impl (zero assume/trusted)
 gobra:
 	./scripts/check_gobra.sh
 
-## test: Run pure-Go engine, core/gocore, Dafny, go2lean, and Gobra Core tests
+## test: Run pure-Go engine, core/gocore, and verified/{dafny,lean,gobra} Core tests
 test:
-	go test -v ./engine ./engine/core ./engine/gocore ./engine/verified ./engine/leanverified ./engine/gobraverified
+	go test -v ./engine ./engine/core ./engine/gocore ./engine/verified/...
 
-## race: Run pure-Go engine, core/gocore, Dafny, go2lean, Gobra Core, and linearizability tests under -race
+## race: Run pure-Go engine, core/gocore, verified/{dafny,lean,gobra} Core, and linearizability tests under -race
 race:
-	go test -race -v ./engine ./engine/core ./engine/gocore ./engine/verified ./engine/leanverified ./engine/gobraverified
+	go test -race -v ./engine ./engine/core ./engine/gocore ./engine/verified/...
 	go test -race -v -run TestConcurrentLinearizability ./verify/dst
 
 ## dst: Run Deterministic Simulation Testing (7 Swarm profiles, 19 scenario checks, SIGKILL crash recovery & linearizability)

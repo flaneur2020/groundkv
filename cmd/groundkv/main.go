@@ -7,8 +7,6 @@ import (
 	"os"
 
 	"github.com/flaneur2020/groundkv/engine"
-	"github.com/flaneur2020/groundkv/engine/gobraverified"
-	"github.com/flaneur2020/groundkv/engine/leanverified"
 	"github.com/flaneur2020/groundkv/engine/verified"
 )
 
@@ -17,11 +15,11 @@ func openDB(impl, path string) (*engine.DB, error) {
 	case "go":
 		return engine.Open(path, nil)
 	case "verified", "dafny":
-		return verified.Open(path, nil)
+		return verified.OpenDafny(path, nil)
 	case "lean", "leanverified":
-		return leanverified.Open(path, nil)
+		return verified.OpenLean(path, nil)
 	case "gobra", "gobraverified":
-		return gobraverified.Open(path, nil)
+		return verified.OpenGobra(path, nil)
 	default:
 		return nil, fmt.Errorf("unknown engine %q (expected \"go\", \"verified\", \"lean\", or \"gobra\")", impl)
 	}

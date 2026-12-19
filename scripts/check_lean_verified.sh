@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Verify engine/leanverified/internal/kernel directly via go2lean:
-#  1. Audit zero //lean:trusted, zero sorry, zero custom axioms in kernel_proofs.lean.
-#  2. Run `go2lean check ./engine/leanverified/internal/kernel` (regenerates model,
+# Verify engine/verified/lean/impl directly via go2lean:
+#  1. Audit zero //lean:trusted, zero sorry, zero custom axioms in impl_proofs.lean.
+#  2. Run `go2lean check ./engine/verified/lean/impl` (regenerates model,
 #     builds all 25 Lean 4 proofs, and runs Lean's strict axiom/sorry checker).
-#  3. Verify kernel_gen.lean is reproducible with zero drift against git.
+#  3. Run `go2lean needs ./engine/verified/lean/impl` to verify 0 unmodeled/unsupported constructs.
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
@@ -18,20 +18,20 @@ if ! command -v go2lean >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "==> Auditing engine/leanverified/internal/kernel for zero //lean:trusted / sorry / custom axioms"
-if grep -rnE '//lean:trusted' engine/leanverified/internal/kernel/*.go; then
-  echo "ERROR: //lean:trusted is forbidden in engine/leanverified/internal/kernel" >&2
+echo "==> Auditing engine/verified/lean/impl for zero //lean:trusted / sorry / custom axioms"
+if grep -rnE '//lean:trusted' engine/verified/lean/impl/*.go; then
+  echo "ERROR: //lean:trusted is forbidden in engine/verified/lean/impl" >&2
   exit 1
 fi
-if sed 's/--.*//' engine/leanverified/internal/kernel/kernel_proofs.lean | grep -nE '\b(sorry|admit|axiom)\b'; then
-  echo "ERROR: sorry/admit/axiom is forbidden in kernel_proofs.lean" >&2
+if sed 's/--.*//' engine/verified/lean/impl/impl_proofs.lean | grep -nE '\b(sorry|admit|axiom)\b'; then
+  echo "ERROR: sorry/admit/axiom is forbidden in impl_proofs.lean" >&2
   exit 1
 fi
 
-echo "==> Running go2lean check ./engine/leanverified/internal/kernel"
-go2lean check ./engine/leanverified/internal/kernel
+echo "==> Running go2lean check ./engine/verified/lean/impl"
+go2lean check ./engine/verified/lean/impl
 
-echo "==> Running go2lean needs ./engine/leanverified/internal/kernel"
-go2lean needs ./engine/leanverified/internal/kernel
+echo "==> Running go2lean needs ./engine/verified/lean/impl"
+go2lean needs ./engine/verified/lean/impl
 
-echo "PASS: engine/leanverified/internal/kernel verified (25 contracts, 0 sorry, 0 trusted, 0 custom axioms)."
+echo "PASS: engine/verified/lean/impl verified (25 contracts, 0 sorry, 0 trusted, 0 custom axioms)."
